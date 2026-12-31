@@ -1695,3 +1695,31 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #737e89; }
         grid-column: auto;
     }
 }
+/* HLAVNÍ VYHLEDÁVÁNÍ FILMŮ A SERIÁLŮ */
+
+#content #movieTitle {
+    display: block !important;
+    width: 100% !important;
+    min-height: 66px !important;
+    padding: 18px 22px !important;
+    border: 1px solid var(--border);
+    border-radius: 15px !important;
+    background: var(--surface-light);
+    color: var(--text);
+    font-size: 18px !important;
+    box-sizing: border-box;
+}
+
+#content #movieTitle:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(167, 124, 70, 0.13);
+}
+
+@media (max-width: 560px) {
+    #content #movieTitle {
+        min-height: 60px !important;
+        padding: 16px 18px !important;
+        font-size: 16px !important;
+    }
+}
