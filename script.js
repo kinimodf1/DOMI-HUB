@@ -1,4 +1,5 @@
 
+
 const sections = {
     football: {
         title: "⚽ Fotbal",
@@ -72,6 +73,93 @@ const sections = {
 const content = document.getElementById("content");
 const dashboard = document.querySelector(".dashboard");
 
+/* ==================================
+   NOTIFIKACE DOMI HUB
+================================== */
+
+function showToast(message, type = "info") {
+    let container = document.getElementById("domiToastContainer");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "domiToastContainer";
+
+        Object.assign(container.style, {
+            position: "fixed",
+            top: "20px",
+            right: "20px",
+            zIndex: "99999",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+            width: "min(360px, calc(100vw - 40px))",
+            pointerEvents: "none"
+        });
+
+        document.body.appendChild(container);
+    }
+
+    const colors = {
+        success: "#35c98b",
+        error: "#ff6464",
+        warning: "#ffb84d",
+        info: "#659cff"
+    };
+
+    const toast = document.createElement("div");
+
+    toast.setAttribute("role", "status");
+
+    Object.assign(toast.style, {
+        background: "#171c28",
+        color: "#ffffff",
+        border: `1px solid ${colors[type] || colors.info}`,
+        borderLeft: `4px solid ${colors[type] || colors.info}`,
+        borderRadius: "12px",
+        padding: "15px 18px",
+        boxShadow: "0 10px 35px rgba(0,0,0,0.35)",
+        fontFamily: "Inter, Arial, sans-serif",
+        fontSize: "14px",
+        lineHeight: "1.5",
+        opacity: "0",
+        transform: "translateY(-10px)",
+        transition: "opacity 0.25s ease, transform 0.25s ease",
+        pointerEvents: "auto"
+    });
+
+    const icons = {
+        success: "✓",
+        error: "✕",
+        warning: "⚠",
+        info: "ℹ"
+    };
+
+    const icon = document.createElement("strong");
+    icon.textContent = `${icons[type] || icons.info}  `;
+
+    const text = document.createElement("span");
+    text.textContent = message;
+
+    toast.append(icon, text);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.style.opacity = "1";
+        toast.style.transform = "translateY(0)";
+    });
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-10px)";
+
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+/* ==================================
+   ULOŽENÁ DATA
+================================== */
+
 let movieData;
 
 try {
@@ -98,6 +186,40 @@ function escapeHTML(value) {
     })[character]);
 }
 
+/* ==================================
+   FILMOVÉ ŽÁNRY
+================================== */
+
+const genres = {
+    28: "Akční",
+    12: "Dobrodružný",
+    16: "Animovaný",
+    35: "Komedie",
+    80: "Krimi",
+    99: "Dokumentární",
+    18: "Drama",
+    10751: "Rodinný",
+    14: "Fantasy",
+    36: "Historický",
+    27: "Horor",
+    10402: "Hudební",
+    9648: "Mysteriózní",
+    10749: "Romantický",
+    878: "Sci-fi",
+    53: "Thriller",
+    10752: "Válečný",
+    37: "Western",
+    10759: "Akční a dobrodružný",
+    10765: "Sci-fi a fantasy",
+    10766: "Mýdlová opera",
+    10767: "Talk show",
+    10768: "Válečný a politický"
+};
+
+/* ==================================
+   HLAVNÍ STRÁNKA
+================================== */
+
 function showDashboard() {
     content.hidden = true;
     dashboard.hidden = false;
@@ -106,6 +228,7 @@ function showDashboard() {
 function showSection(section) {
     content.innerHTML = `
         <button id="backButton">← Zpět na hlavní stránku</button>
+
         <h2>${section.title}</h2>
         <p>${section.description}</p>
 
@@ -140,13 +263,19 @@ function showSection(section) {
 function showFeature(section, index) {
     content.innerHTML = `
         <button id="backButton">← Zpět do sekce</button>
+
         <h2>${section.features[index]}</h2>
+
         <p>Tahle část DOMI HUBu je připravená na další vývoj.</p>
     `;
 
     document.getElementById("backButton")
         .addEventListener("click", () => showSection(section));
 }
+
+/* ==================================
+   FILMOVÁ KNIHOVNA
+================================== */
 
 function showMovieLibrary(index) {
     const types = ["films", "series", "watchlist"];
@@ -178,23 +307,60 @@ function showMovieLibrary(index) {
 
         <div id="searchResults"></div>
         <div id="selectedMovie"></div>
-        <div id="movieList"></div>
+
+        <h3 style="margin-top:30px;">Moje knihovna</h3>
+
+        <div class="movie-form" style="flex-wrap:wrap;">
+            <input
+                id="librarySearch"
+                type="text"
+                placeholder="Hledat v knihovně..."
+            >
+
+            <select id="genreFilter">
+                <option value="">Všechny žánry</option>
+                ${Object.entries(genres).map(([id, name]) => `
+                    <option value="${id}">${name}</option>
+                `).join("")}
+            </select>
+
+            <input
+                id="yearFilter"
+                type="number"
+                placeholder="Rok vydání"
+                min="1900"
+                max="2100"
+            >
+
+            <select id="sortMovies">
+                <option value="newest">Nejnovější přidané</option>
+                <option value="oldest">Nejstarší přidané</option>
+                <option value="title">Název A–Z</option>
+                <option value="rating">Nejvyšší hodnocení</option>
+                <option value="year">Nejnovější rok vydání</option>
+            </select>
+        </div>
+
+        <p id="movieCount"></p>
+
+        <div id="movieList" class="movie-catalog"></div>
     `;
 
     document.getElementById("backButton")
         .addEventListener("click", () => showSection(sections.movies));
 
-    renderMovieList(type);
-
     const searchInput = document.getElementById("movieTitle");
     const searchButton = document.getElementById("searchMovie");
+
+    /* VYHLEDÁVÁNÍ */
 
     async function searchMovies() {
         const query = searchInput.value.trim();
         const results = document.getElementById("searchResults");
 
         if (!query) {
-            alert("Nejdřív napiš název filmu nebo seriálu.");
+            results.innerHTML = "";
+            showToast("Nejdřív napiš název filmu nebo seriálu.", "warning");
             return;
         }
 
@@ -228,32 +394,43 @@ function showMovieLibrary(index) {
                 return;
             }
 
-            results.innerHTML = found.slice(0, 12).map((item, index) => {
-                const title = item.title || item.name || "Bez názvu";
-                const date = item.release_date || item.first_air_date || "";
-                const year = date ? date.slice(0, 4) : "Rok neznámý";
+            results.innerHTML = `
+                <h3>Výsledky vyhledávání</h3>
 
-                const poster = item.poster_path
-                    ? `https://image.tmdb.org/t/p/w342${item.poster_path}`
-                    : "";
+                <div class="movie-catalog">
+                    ${found.slice(0, 12).map((item, i) => {
+                        const title = item.title || item.name || "Bez názvu";
+                        const date = item.release_date || item.first_air_date || "";
 
-                return `
-                    <button class="card search-result" data-index="${index}">
-                        ${poster
-                            ? `<img src="${poster}" alt="" style="width:80px;border-radius:8px;">`
-                            : ""
-                        }
-                        <strong>${escapeHTML(title)}</strong>
-                        <span>${escapeHTML(year)}</span>
-                        <span>${item.media_type === "movie" ? "Film" : "Seriál"}</span>
-                    </button>
-                `;
-            }).join("");
+                        const poster = item.poster_path
+                            ? `https://image.tmdb.org/t/p/w342${item.poster_path}`
+                            : "";
+
+                        return `
+                            <button
+                                class="card catalog-card search-result"
+                                data-index="${i}"
+                                style="text-align:left;"
+                            >
+                                ${poster
+                                    ? `<img src="${poster}" alt="" style="width:100%;border-radius:10px;">`
+                                    : ""
+                                }
+
+                                <strong>${escapeHTML(title)}</strong>
+
+                                <span>${escapeHTML(date.slice(0, 4) || "Rok neznámý")}</span>
+
+                                <span>${item.media_type === "movie" ? "Film" : "Seriál"}</span>
+                            </button>
+                        `;
+                    }).join("")}
+                </div>
+            `;
 
             results.querySelectorAll(".search-result").forEach(button => {
                 button.addEventListener("click", () => {
-                    const item = found[Number(button.dataset.index)];
-                    selectMovie(item);
+                    selectMovie(found[Number(button.dataset.index)]);
                 });
             });
 
@@ -261,6 +438,8 @@ function showMovieLibrary(index) {
             results.innerHTML = `
                 <p>Nepodařilo se vyhledávat. Zkontroluj připojení nebo API.</p>
             `;
+
+            showToast("Vyhledávání se nezdařilo.", "error");
         }
     }
 
@@ -271,6 +450,8 @@ function showMovieLibrary(index) {
             searchMovies();
         }
     });
+
+    /* VÝBĚR FILMU */
 
     function selectMovie(item) {
         const title = item.title || item.name || "Bez názvu";
@@ -284,13 +465,18 @@ function showMovieLibrary(index) {
 
         selected.innerHTML = `
             <div class="card selected-movie">
+
                 ${poster
                     ? `<img src="${poster}" alt="${escapeHTML(title)}" style="width:150px;border-radius:10px;">`
                     : ""
                 }
 
                 <h3>${escapeHTML(title)}</h3>
-                <p>${escapeHTML(date.slice(0, 4))}</p>
+
+                <p>${escapeHTML(date.slice(0, 4) || "Rok neznámý")}</p>
+
+                <p>⭐ ${Number(item.vote_average || 0).toFixed(1)}/10 na TMDB</p>
+
                 <p>${escapeHTML(item.overview || "Popis není k dispozici.")}</p>
 
                 ${type !== "watchlist" ? `
@@ -299,7 +485,7 @@ function showMovieLibrary(index) {
                         type="number"
                         min="1"
                         max="10"
-                        placeholder="Hodnocení 1–10"
+                        placeholder="Tvoje hodnocení 1–10"
                     >
                 ` : ""}
 
@@ -317,8 +503,12 @@ function showMovieLibrary(index) {
                 if (type !== "watchlist") {
                     rating = Number(ratingInput.value);
 
-                    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
-                        alert("Zadej hodnocení od 1 do 10.");
+                    if (
+                        !Number.isInteger(rating) ||
+                        rating < 1 ||
+                        rating > 10
+                    ) {
+                        showToast("Zadej hodnocení od 1 do 10.", "warning");
                         return;
                     }
                 }
@@ -328,21 +518,21 @@ function showMovieLibrary(index) {
                 );
 
                 if (exists) {
-                    alert("Tento titul už v knihovně máš.");
+                    showToast("Tento titul už v knihovně máš.", "warning");
                     return;
                 }
 
-                const newItem = {
+                movieData[type].push({
                     tmdbId: item.id,
                     mediaType: item.media_type,
                     title,
                     posterPath: item.poster_path,
                     releaseDate: date,
                     overview: item.overview || "",
-                    rating
-                };
-
-                movieData[type].push(newItem);
+                    rating,
+                    voteAverage: item.vote_average || 0,
+                    genreIds: item.genre_ids || []
+                });
 
                 saveMovieData();
                 renderMovieList(type);
@@ -351,54 +541,228 @@ function showMovieLibrary(index) {
                 document.getElementById("searchResults").innerHTML = "";
                 searchInput.value = "";
 
-                alert("Titul byl úspěšně přidán!");
+                showToast("Titul byl úspěšně přidán do knihovny!", "success");
             });
     }
+
+    /* FILTRY A ŘAZENÍ */
+
+    document.getElementById("librarySearch")
+        .addEventListener("input", () => renderMovieList(type));
+
+    document.getElementById("genreFilter")
+        .addEventListener("change", () => renderMovieList(type));
+
+    document.getElementById("yearFilter")
+        .addEventListener("input", () => renderMovieList(type));
+
+    document.getElementById("sortMovies")
+        .addEventListener("change", () => renderMovieList(type));
+
+    renderMovieList(type);
 }
+
+/* ==================================
+   DETAIL FILMU NEBO SERIÁLU
+================================== */
+
+function showMovieDetails(item, type) {
+    const poster = item.posterPath
+        ? `https://image.tmdb.org/t/p/w500${item.posterPath}`
+        : "";
+
+    const year = (item.releaseDate || "").slice(0, 4);
+
+    const genreNames = (item.genreIds || [])
+        .map(id => genres[id])
+        .filter(Boolean);
+
+    content.innerHTML = `
+        <button id="detailBack">← Zpět do knihovny</button>
+
+        <div class="card selected-movie" style="margin-top:20px;">
+
+            ${poster
+                ? `<img src="${poster}" alt="${escapeHTML(item.title)}" style="width:200px;max-width:100%;border-radius:12px;">`
+                : ""
+            }
+
+            <h2>${escapeHTML(item.title)}</h2>
+
+            <p>${escapeHTML(year || "Rok neznámý")}</p>
+
+            <p>${item.mediaType === "movie" ? "🎬 Film" : "📺 Seriál"}</p>
+
+            ${genreNames.length
+                ? `<p>Žánry: ${genreNames.map(escapeHTML).join(", ")}</p>`
+                : ""
+            }
+
+            ${item.voteAverage
+                ? `<p>⭐ Hodnocení TMDB: ${Number(item.voteAverage).toFixed(1)}/10</p>`
+                : ""
+            }
+
+            ${item.rating
+                ? `<p>⭐ Tvoje hodnocení: ${item.rating}/10</p>`
+                : ""
+            }
+
+            <p style="line-height:1.7;margin-top:15px;">
+                ${escapeHTML(item.overview || "Popis není k dispozici.")}
+            </p>
+
+            <button id="removeMovie" class="card" style="margin-top:20px;">
+                🗑️ Odebrat z knihovny
+            </button>
+        </div>
+    `;
+
+    document.getElementById("detailBack")
+        .addEventListener("click", () => {
+            const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
+            showMovieLibrary(sectionIndex);
+        });
+
+    document.getElementById("removeMovie")
+        .addEventListener("click", () => {
+            const position = movieData[type].findIndex(saved =>
+                saved.tmdbId === item.tmdbId
+            );
+
+            if (position !== -1) {
+                movieData[type].splice(position, 1);
+                saveMovieData();
+            }
+
+            showToast("Titul byl odebrán z knihovny.", "success");
+
+            const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
+            showMovieLibrary(sectionIndex);
+        });
+}
+
+/* ==================================
+   VYKRESLENÍ FILMOVÉ KNIHOVNY
+================================== */
 
 function renderMovieList(type) {
     const list = document.getElementById("movieList");
 
     if (!list) return;
 
-    const items = movieData[type];
+    const search = document.getElementById("librarySearch")
+        ?.value.trim().toLowerCase() || "";
+
+    const genre = document.getElementById("genreFilter")?.value || "";
+    const year = document.getElementById("yearFilter")?.value || "";
+    const sort = document.getElementById("sortMovies")?.value || "newest";
+
+    let items = movieData[type].map((item, index) => ({
+        ...item,
+        originalIndex: index
+    }));
+
+    items = items.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(search);
+
+        const matchesGenre =
+            !genre || (item.genreIds || []).includes(Number(genre));
+
+        const matchesYear =
+            !year || (item.releaseDate || "").startsWith(year);
+
+        return matchesSearch && matchesGenre && matchesYear;
+    });
+
+    if (sort === "title") {
+        items.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sort === "rating") {
+        items.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    } else if (sort === "year") {
+        items.sort((a, b) =>
+            (b.releaseDate || "").localeCompare(a.releaseDate || "")
+        );
+    } else if (sort === "oldest") {
+        items.reverse();
+    }
+
+    document.getElementById("movieCount").textContent =
+        `Zobrazeno ${items.length} z ${movieData[type].length} titulů`;
 
     if (items.length === 0) {
-        list.innerHTML = "<p>Zatím tu nic nemáš. Přidej první položku!</p>";
+        list.innerHTML = `
+            <p style="margin-top:20px;">
+                ${movieData[type].length === 0
+                    ? "Zatím tu nic nemáš. Přidej první film nebo seriál!"
+                    : "Žádné tituly neodpovídají zvoleným filtrům."
+                }
+            </p>
+        `;
+
         return;
     }
 
-    list.innerHTML = items.map((item, index) => {
+    list.innerHTML = items.map(item => {
         const poster = item.posterPath
             ? `https://image.tmdb.org/t/p/w342${item.posterPath}`
             : "";
 
+        const year = (item.releaseDate || "").slice(0, 4);
+
+        const genreNames = (item.genreIds || [])
+            .map(id => genres[id])
+            .filter(Boolean);
+
         return `
-            <div class="card movie-item">
-                ${poster
-                    ? `<img src="${poster}" alt="${escapeHTML(item.title)}" style="width:110px;border-radius:8px;">`
-                    : ""
-                }
+            <div class="card catalog-card">
 
-                <div>
-                    <strong>${escapeHTML(item.title)}</strong>
+                <button
+                    class="open-movie"
+                    data-index="${item.originalIndex}"
+                    style="display:block;width:100%;border:0;background:none;color:inherit;text-align:left;cursor:pointer;"
+                >
 
-                    <p>${escapeHTML((item.releaseDate || "").slice(0, 4))}</p>
+                    ${poster
+                        ? `<img src="${poster}" alt="${escapeHTML(item.title)}" style="width:100%;border-radius:10px;">`
+                        : `<div style="height:220px;display:grid;place-items:center;">🎬</div>`
+                    }
+
+                    <strong style="display:block;margin-top:10px;">
+                        ${escapeHTML(item.title)}
+                    </strong>
+
+                    <span>${escapeHTML(year || "Rok neznámý")}</span>
 
                     ${item.rating
-                        ? `<p>⭐ ${item.rating}/10</p>`
+                        ? `<span style="display:block;">⭐ ${item.rating}/10</span>`
                         : ""
                     }
 
-                    <p>${escapeHTML(item.overview || "")}</p>
+                    ${genreNames.length
+                        ? `<span style="display:block;margin-top:5px;">${escapeHTML(genreNames.slice(0, 2).join(" • "))}</span>`
+                        : ""
+                    }
 
-                    <button class="delete-movie" data-index="${index}">
-                        🗑️ Odebrat
-                    </button>
-                </div>
+                </button>
+
+                <button
+                    class="delete-movie"
+                    data-index="${item.originalIndex}"
+                    style="margin-top:10px;"
+                >
+                    🗑️ Odebrat
+                </button>
             </div>
         `;
     }).join("");
+
+    list.querySelectorAll(".open-movie").forEach(button => {
+        button.addEventListener("click", () => {
+            const item = movieData[type][Number(button.dataset.index)];
+            showMovieDetails(item, type);
+        });
+    });
 
     list.querySelectorAll(".delete-movie").forEach(button => {
         button.addEventListener("click", () => {
@@ -408,9 +772,15 @@ function renderMovieList(type) {
 
             saveMovieData();
             renderMovieList(type);
+
+            showToast("Titul byl odebrán z knihovny.", "success");
         });
     });
 }
+
+/* ==================================
+   NAVIGACE HLAVNÍ STRÁNKY
+================================== */
 
 document.querySelectorAll(".dashboard .card").forEach(button => {
     button.addEventListener("click", () => {
@@ -420,4 +790,6 @@ document.querySelectorAll(".dashboard .card").forEach(button => {
             showSection(section);
         }
     });
+});
+
 });
