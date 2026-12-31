@@ -543,3 +543,69 @@ main h2 {
         padding: 16px;
     }
 }
+
+/* ==================================
+   DOMI HUB - OPRAVA ROZLOŽENÍ
+================================== */
+
+/* Větší využití obrazovky */
+.app {
+    width: 100%;
+    max-width: 1500px;
+}
+
+/* Výsledky vyhledávání přes celou šířku */
+#searchResults {
+    display: block;
+    width: 100%;
+}
+
+#searchResults h3 {
+    margin-bottom: 18px;
+}
+
+/* Katalog výsledků */
+#searchResults .movie-catalog {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 18px;
+}
+
+/* Karty filmů */
+#searchResults .search-result {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    height: 100%;
+}
+
+#searchResults .search-result img {
+    width: 100% !important;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
+#searchResults .search-result strong {
+    margin-top: 8px;
+}
+
+/* Lepší využití prostoru na menších obrazovkách */
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    #content {
+        padding: 16px;
+    }
+
+    #searchResults .movie-catalog {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
