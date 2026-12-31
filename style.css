@@ -1,0 +1,139 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #0b0d12;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 40px;
+}
+
+.app {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 45px;
+}
+
+h1 {
+    font-size: 38px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #9299a8;
+}
+
+main h2 {
+    font-size: 25px;
+    margin-bottom: 22px;
+}
+
+.dashboard,
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.card {
+    width: 100%;
+    min-height: 100px;
+    background: #171b25;
+    border: 1px solid #292f3d;
+    border-radius: 16px;
+    padding: 25px;
+    color: white;
+    font-size: 18px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    background: #222938;
+    border-color: #53627d;
+    transform: translateY(-3px);
+}
+
+.card:active {
+    transform: scale(0.98);
+}
+
+#content {
+    background: #11151e;
+    border: 1px solid #292f3d;
+    border-radius: 18px;
+    padding: 30px;
+    margin-top: 10px;
+}
+
+#content h2 {
+    margin: 30px 0 12px;
+}
+
+#content p {
+    color: #9299a8;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+#backButton {
+    background: #293244;
+    color: white;
+    border: 1px solid #39465d;
+    padding: 12px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    transition: 0.2s;
+}
+
+#backButton:hover {
+    background: #39465d;
+}
+
+.feature-button {
+    min-height: 85px;
+    font-size: 16px;
+}
+
+@media (max-width: 800px) {
+    .dashboard,
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    body {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard,
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    body {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    #content {
+        padding: 20px;
+    }
+}
