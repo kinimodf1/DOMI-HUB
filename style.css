@@ -1,40 +1,58 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
+:root {
+    --background: #090b10;
+    --surface: #111620;
+    --surface-light: #171e2b;
+    --border: rgba(255,255,255,0.08);
+    --text: #f5f7fb;
+    --muted: #929bad;
+    --accent: #718cff;
+    --accent-light: #91a5ff;
+}
+
 body {
-    background: #0b0d12;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 50% -20%, #202c4c 0%, transparent 55%),
+        var(--background);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
     min-height: 100vh;
-    padding: 40px;
+    padding: 45px;
 }
 
 .app {
-    max-width: 1100px;
+    max-width: 1150px;
     margin: auto;
 }
 
 header {
-    margin-bottom: 45px;
+    margin-bottom: 55px;
 }
 
 h1 {
-    font-size: 38px;
+    font-size: 40px;
+    font-weight: 800;
     letter-spacing: 2px;
     margin-bottom: 12px;
 }
 
 header p {
-    color: #9299a8;
+    color: var(--muted);
+    font-size: 15px;
 }
 
 main h2 {
-    font-size: 25px;
-    margin-bottom: 22px;
+    font-size: 27px;
+    margin-bottom: 25px;
+    font-weight: 700;
 }
 
 .dashboard,
@@ -46,23 +64,24 @@ main h2 {
 
 .card {
     width: 100%;
-    min-height: 100px;
-    background: #171b25;
-    border: 1px solid #292f3d;
-    border-radius: 16px;
+    min-height: 105px;
+    background: linear-gradient(145deg, #171e2b, #111620);
+    border: 1px solid var(--border);
+    border-radius: 17px;
     padding: 25px;
-    color: white;
-    font-size: 18px;
+    color: var(--text);
+    font-size: 17px;
     font-family: inherit;
     text-align: left;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: 0.25s ease;
 }
 
 .card:hover {
-    background: #222938;
-    border-color: #53627d;
-    transform: translateY(-3px);
+    background: #1d2739;
+    border-color: rgba(113,140,255,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
 }
 
 .card:active {
@@ -70,29 +89,31 @@ main h2 {
 }
 
 #content {
-    background: #11151e;
-    border: 1px solid #292f3d;
-    border-radius: 18px;
-    padding: 30px;
-    margin-top: 10px;
+    background: rgba(17,22,32,0.92);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 35px;
+    margin-top: 15px;
+    box-shadow: 0 20px 70px rgba(0,0,0,0.18);
 }
 
 #content h2 {
     margin: 30px 0 12px;
+    font-size: 29px;
 }
 
 #content p {
-    color: #9299a8;
-    margin-bottom: 28px;
-    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 22px;
+    line-height: 1.7;
 }
 
 #backButton {
-    background: #293244;
+    background: #1a2231;
     color: white;
-    border: 1px solid #39465d;
-    padding: 12px 18px;
-    border-radius: 9px;
+    border: 1px solid var(--border);
+    padding: 13px 20px;
+    border-radius: 12px;
     cursor: pointer;
     font-size: 14px;
     font-family: inherit;
@@ -100,13 +121,215 @@ main h2 {
 }
 
 #backButton:hover {
-    background: #39465d;
+    background: #27344a;
+    border-color: var(--accent);
 }
 
 .feature-button {
-    min-height: 85px;
+    min-height: 90px;
     font-size: 16px;
+    font-weight: 600;
 }
+
+/* VYHLEDÁVÁNÍ FILMŮ */
+
+.movie-form {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0 30px;
+}
+
+.movie-form input {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    background: #0c111b;
+    border: 1px solid #303b50;
+    border-radius: 14px;
+    padding: 0 20px;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.movie-form input::placeholder {
+    color: #788398;
+}
+
+.movie-form input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(113,140,255,0.12);
+}
+
+.movie-form button {
+    width: auto;
+    min-width: 145px;
+    min-height: 58px;
+    padding: 0 22px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #647ef1, #8299ff);
+    border: none;
+    color: white;
+}
+
+/* VÝSLEDKY VYHLEDÁVÁNÍ */
+
+#searchResults {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 130px;
+    padding: 15px;
+    background: #151c29;
+    text-align: left;
+}
+
+.search-result img {
+    width: 75px !important;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+
+.search-result strong {
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.search-result span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* DETAIL FILMU */
+
+.selected-movie {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    cursor: default;
+}
+
+.selected-movie:hover {
+    transform: none;
+    background: linear-gradient(145deg, #171e2b, #111620);
+}
+
+.selected-movie img {
+    width: 150px !important;
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+
+.selected-movie h3 {
+    font-size: 24px;
+}
+
+.selected-movie input {
+    width: 100%;
+    max-width: 220px;
+    background: #0c111b;
+    border: 1px solid #303b50;
+    border-radius: 10px;
+    padding: 13px;
+    color: white;
+    font-family: inherit;
+    outline: none;
+}
+
+.selected-movie button {
+    min-height: 50px;
+    text-align: center;
+    background: #647ef1;
+    border: none;
+}
+
+/* MOJE FILMOVÁ KNIHOVNA */
+
+#movieList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.movie-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 17px;
+    cursor: default;
+    min-height: 150px;
+}
+
+.movie-item:hover {
+    transform: none;
+}
+
+.movie-item img {
+    width: 95px !important;
+    flex-shrink: 0;
+    border-radius: 9px;
+}
+
+.movie-item strong {
+    font-size: 15px;
+}
+
+.movie-item p {
+    font-size: 12px;
+    margin: 8px 0 !important;
+}
+
+.delete-movie {
+    background: #34202a;
+    color: #ff8296;
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.2s;
+}
+
+.delete-movie:hover {
+    background: #512532;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #090b10;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #303b50;
+    border-radius: 10px;
+}
+
+/* TABLET */
 
 @media (max-width: 800px) {
     .dashboard,
@@ -114,26 +337,57 @@ main h2 {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    #searchResults,
+    #movieList {
+        grid-template-columns: 1fr;
+    }
+
     body {
         padding: 25px;
     }
 }
 
-@media (max-width: 520px) {
-    .dashboard,
-    .features {
-        grid-template-columns: 1fr;
-    }
+/* MOBIL */
 
+@media (max-width: 520px) {
     body {
-        padding: 18px;
+        padding: 16px;
     }
 
     h1 {
         font-size: 30px;
     }
 
+    header {
+        margin-bottom: 35px;
+    }
+
+    .dashboard,
+    .features {
+        grid-template-columns: 1fr;
+    }
+
     #content {
-        padding: 20px;
+        padding: 19px;
+    }
+
+    #content h2 {
+        font-size: 24px;
+    }
+
+    .movie-form {
+        flex-direction: column;
+    }
+
+    .movie-form button {
+        width: 100%;
+    }
+
+    .search-result {
+        min-height: 115px;
+    }
+
+    .movie-item {
+        gap: 12px;
     }
 }
