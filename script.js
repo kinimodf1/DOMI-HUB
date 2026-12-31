@@ -1,5 +1,4 @@
 
-
 const sections = {
     football: {
         title: "⚽ Fotbal",
@@ -790,6 +789,4 @@ document.querySelectorAll(".dashboard .card").forEach(button => {
             showSection(section);
         }
     });
-});
-
 });
