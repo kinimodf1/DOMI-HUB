@@ -71,9 +71,12 @@ const sections = {
 
 const content = document.getElementById("content");
 const dashboard = document.querySelector(".dashboard");
+const dashboardGrid = document.querySelector(".dashboard-grid");
+
+let expandedSection = null;
 
 /* ==================================
-   NOTIFIKACE DOMI HUB
+   NOTIFIKACE
 ================================== */
 
 function showToast(message, type = "info") {
@@ -105,6 +108,13 @@ function showToast(message, type = "info") {
         info: "#659cff"
     };
 
+    const icons = {
+        success: "✓",
+        error: "✕",
+        warning: "⚠",
+        info: "ℹ"
+    };
+
     const toast = document.createElement("div");
 
     toast.setAttribute("role", "status");
@@ -125,13 +135,6 @@ function showToast(message, type = "info") {
         transition: "opacity 0.25s ease, transform 0.25s ease",
         pointerEvents: "auto"
     });
-
-    const icons = {
-        success: "✓",
-        error: "✕",
-        warning: "⚠",
-        info: "ℹ"
-    };
 
     const icon = document.createElement("strong");
     icon.textContent = `${icons[type] || icons.info}  `;
@@ -215,7 +218,7 @@ const genres = {
 };
 
 /* ==================================
-   HLAVNÍ STRÁNKA
+   HLAVNÍ NAVIGACE
 ================================== */
 
 function showDashboard() {
@@ -223,49 +226,124 @@ function showDashboard() {
     dashboard.hidden = false;
 }
 
-function showSection(section) {
-    content.innerHTML = `
-        <button id="backButton">← Zpět na hlavní stránku</button>
-        <h2>${section.title}</h2>
-        <p>${section.description}</p>
+function expandSection(sectionKey) {
+    const section = sections[sectionKey];
 
-        <div class="features">
+    if (!section) return;
+
+    expandedSection = sectionKey;
+
+    const oldMenu = document.getElementById("expandedMenu");
+
+    if (oldMenu) {
+        oldMenu.remove();
+    }
+
+    const card = dashboardGrid.querySelector(
+        `[data-section="${sectionKey}"]`
+    );
+
+    if (!card) return;
+
+    const menu = document.createElement("div");
+    menu.id = "expandedMenu";
+    menu.className = "expanded-menu";
+
+    menu.innerHTML = `
+        <div class="expanded-menu-heading">
+            <div>
+                <span class="eyebrow">EXPLORE SECTION</span>
+                <h3>${escapeHTML(section.title)}</h3>
+                <p>${escapeHTML(section.description)}</p>
+            </div>
+
+            <button class="close-menu" type="button" aria-label="Zavřít">
+                ✕
+            </button>
+        </div>
+
+        <div class="expanded-menu-grid">
             ${section.features.map((feature, index) => `
-                <button class="card feature-button" data-feature="${index}">
-                    ${feature}
+                <button
+                    class="expanded-feature"
+                    type="button"
+                    data-feature="${index}"
+                >
+                    <span>${escapeHTML(feature)}</span>
+                    <span class="feature-arrow">↗</span>
                 </button>
             `).join("")}
+        </div>
+    `;
+
+    card.insertAdjacentElement("afterend", menu);
+
+    menu.querySelector(".close-menu").addEventListener("click", () => {
+        menu.remove();
+        expandedSection = null;
+    });
+
+    menu.querySelectorAll(".expanded-feature").forEach(button => {
+        button.addEventListener("click", () => {
+            openFeaturePage(
+                sectionKey,
+                Number(button.dataset.feature)
+            );
+        });
+    });
+}
+
+function toggleSection(sectionKey) {
+    if (expandedSection === sectionKey) {
+        const menu = document.getElementById("expandedMenu");
+
+        if (menu) menu.remove();
+
+        expandedSection = null;
+        return;
+    }
+
+    expandSection(sectionKey);
+}
+
+function openFeaturePage(sectionKey, index) {
+    const section = sections[sectionKey];
+
+    if (!section) return;
+
+    if (sectionKey === "movies") {
+        showMovieLibrary(index);
+        return;
+    }
+
+    const feature = section.features[index];
+
+    content.innerHTML = `
+        <button id="backButton">← Zpět do sekce</button>
+
+        <div class="feature-page-heading">
+            <span class="eyebrow">DOMI HUB / ${escapeHTML(section.title)}</span>
+            <h2>${escapeHTML(feature)}</h2>
+            <p>
+                Tato část DOMI HUBu je připravena na další vývoj.
+                Její funkce postupně doplníme.
+            </p>
+        </div>
+
+        <div class="feature-placeholder">
+            <span>✦</span>
+            <h3>Nová funkce se připravuje</h3>
+            <p>Brzy zde najdeš vlastní obsah a nástroje.</p>
         </div>
     `;
 
     dashboard.hidden = true;
     content.hidden = false;
 
-    document.getElementById("backButton")
-        .addEventListener("click", showDashboard);
-
-    document.querySelectorAll(".feature-button").forEach(button => {
-        button.addEventListener("click", () => {
-            const index = Number(button.dataset.feature);
-
-            if (section === sections.movies) {
-                showMovieLibrary(index);
-            } else {
-                showFeature(section, index);
-            }
-        });
+    document.getElementById("backButton").addEventListener("click", () => {
+        showDashboard();
+        expandSection(sectionKey);
     });
-}
-
-function showFeature(section, index) {
-    content.innerHTML = `
-        <button id="backButton">← Zpět do sekce</button>
-        <h2>${section.features[index]}</h2>
-        <p>Tahle část DOMI HUBu je připravená na další vývoj.</p>
-    `;
-
-    document.getElementById("backButton")
-        .addEventListener("click", () => showSection(section));
 }
 
 /* ==================================
@@ -282,6 +360,8 @@ function showMovieLibrary(index) {
     ];
 
     const type = types[index];
+
+    if (!type) return;
 
     content.innerHTML = `
         <button id="backButton">← Zpět do filmové sekce</button>
@@ -337,16 +417,21 @@ function showMovieLibrary(index) {
         <div id="movieList" class="movie-catalog"></div>
     `;
 
-    document.getElementById("backButton")
-        .addEventListener("click", () => showSection(sections.movies));
+    dashboard.hidden = true;
+    content.hidden = false;
+
+    document.getElementById("backButton").addEventListener("click", () => {
+        showDashboard();
+        expandSection("movies");
+    });
 
     const searchInput = document.getElementById("movieTitle");
     const results = document.getElementById("searchResults");
 
-    /* AUTOMATICKÉ VYHLEDÁVÁNÍ */
-
     let searchTimer = null;
     let searchRequestId = 0;
+
+    /* AUTOMATICKÉ VYHLEDÁVÁNÍ */
 
     function scheduleMovieSearch() {
         clearTimeout(searchTimer);
@@ -390,8 +475,10 @@ function showMovieLibrary(index) {
             }
 
             const found = (data.results || []).filter(item => {
-                if (item.media_type !== "movie" &&
-                    item.media_type !== "tv") {
+                if (
+                    item.media_type !== "movie" &&
+                    item.media_type !== "tv"
+                ) {
                     return false;
                 }
 
@@ -425,7 +512,7 @@ function showMovieLibrary(index) {
                                 style="text-align:left;"
                             >
                                 ${poster
-                                    ? `<img src="${poster}" alt="" style="width:100%;border-radius:10px;">`
+                                    ? `<img src="${poster}" alt="">`
                                     : ""
                                 }
 
@@ -487,7 +574,7 @@ function showMovieLibrary(index) {
             <div class="card selected-movie">
 
                 ${poster
-                    ? `<img src="${poster}" alt="${escapeHTML(title)}" style="width:150px;border-radius:10px;">`
+                    ? `<img src="${poster}" alt="${escapeHTML(title)}">`
                     : ""
                 }
 
@@ -512,54 +599,53 @@ function showMovieLibrary(index) {
             </div>
         `;
 
-        document.getElementById("confirmMovie")
-            .addEventListener("click", () => {
-                const ratingInput = document.getElementById("movieRating");
-                let rating;
+        document.getElementById("confirmMovie").addEventListener("click", () => {
+            const ratingInput = document.getElementById("movieRating");
+            let rating;
 
-                if (type !== "watchlist") {
-                    rating = Number(ratingInput.value);
+            if (type !== "watchlist") {
+                rating = Number(ratingInput.value);
 
-                    if (
-                        !Number.isInteger(rating) ||
-                        rating < 1 ||
-                        rating > 10
-                    ) {
-                        showToast("Zadej hodnocení od 1 do 10.", "warning");
-                        return;
-                    }
-                }
-
-                const exists = movieData[type].some(saved =>
-                    saved.tmdbId === item.id
-                );
-
-                if (exists) {
-                    showToast("Tento titul už v knihovně máš.", "warning");
+                if (
+                    !Number.isInteger(rating) ||
+                    rating < 1 ||
+                    rating > 10
+                ) {
+                    showToast("Zadej hodnocení od 1 do 10.", "warning");
                     return;
                 }
+            }
 
-                movieData[type].push({
-                    tmdbId: item.id,
-                    mediaType: item.media_type,
-                    title,
-                    posterPath: item.poster_path,
-                    releaseDate: date,
-                    overview: item.overview || "",
-                    rating,
-                    voteAverage: item.vote_average || 0,
-                    genreIds: item.genre_ids || []
-                });
+            const exists = movieData[type].some(saved =>
+                saved.tmdbId === item.id
+            );
 
-                saveMovieData();
-                renderMovieList(type);
+            if (exists) {
+                showToast("Tento titul už v knihovně máš.", "warning");
+                return;
+            }
 
-                selected.innerHTML = "";
-                document.getElementById("searchResults").innerHTML = "";
-                searchInput.value = "";
-
-                showToast("Titul byl úspěšně přidán do knihovny!", "success");
+            movieData[type].push({
+                tmdbId: item.id,
+                mediaType: item.media_type,
+                title,
+                posterPath: item.poster_path,
+                releaseDate: date,
+                overview: item.overview || "",
+                rating,
+                voteAverage: item.vote_average || 0,
+                genreIds: item.genre_ids || []
             });
+
+            saveMovieData();
+            renderMovieList(type);
+
+            selected.innerHTML = "";
+            results.innerHTML = "";
+            searchInput.value = "";
+
+            showToast("Titul byl úspěšně přidán do knihovny!", "success");
+        });
     }
 
     /* FILTRY A ŘAZENÍ */
@@ -580,7 +666,7 @@ function showMovieLibrary(index) {
 }
 
 /* ==================================
-   DETAIL FILMU NEBO SERIÁLU
+   DETAIL FILMU
 ================================== */
 
 function showMovieDetails(item, type) {
@@ -600,7 +686,7 @@ function showMovieDetails(item, type) {
         <div class="card selected-movie" style="margin-top:20px;">
 
             ${poster
-                ? `<img src="${poster}" alt="${escapeHTML(item.title)}" style="width:200px;max-width:100%;border-radius:12px;">`
+                ? `<img src="${poster}" alt="${escapeHTML(item.title)}">`
                 : ""
             }
 
@@ -633,28 +719,26 @@ function showMovieDetails(item, type) {
         </div>
     `;
 
-    document.getElementById("detailBack")
-        .addEventListener("click", () => {
-            const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
-            showMovieLibrary(sectionIndex);
-        });
+    document.getElementById("detailBack").addEventListener("click", () => {
+        const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
+        showMovieLibrary(sectionIndex);
+    });
 
-    document.getElementById("removeMovie")
-        .addEventListener("click", () => {
-            const position = movieData[type].findIndex(saved =>
-                saved.tmdbId === item.tmdbId
-            );
+    document.getElementById("removeMovie").addEventListener("click", () => {
+        const position = movieData[type].findIndex(saved =>
+            saved.tmdbId === item.tmdbId
+        );
 
-            if (position !== -1) {
-                movieData[type].splice(position, 1);
-                saveMovieData();
-            }
+        if (position !== -1) {
+            movieData[type].splice(position, 1);
+            saveMovieData();
+        }
 
-            showToast("Titul byl odebrán z knihovny.", "success");
+        showToast("Titul byl odebrán z knihovny.", "success");
 
-            const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
-            showMovieLibrary(sectionIndex);
-        });
+        const sectionIndex = type === "films" ? 0 : type === "series" ? 1 : 2;
+        showMovieLibrary(sectionIndex);
+    });
 }
 
 /* ==================================
@@ -739,7 +823,7 @@ function renderMovieList(type) {
                 >
 
                     ${poster
-                        ? `<img src="${poster}" alt="${escapeHTML(item.title)}" style="width:100%;border-radius:10px;">`
+                        ? `<img src="${poster}" alt="${escapeHTML(item.title)}">`
                         : `<div style="height:220px;display:grid;place-items:center;">🎬</div>`
                     }
 
@@ -764,7 +848,7 @@ function renderMovieList(type) {
                 <button
                     class="delete-movie"
                     data-index="${item.originalIndex}"
-                    style="margin-top:10px;"
+                    style="margin:10px;"
                 >
                     🗑️ Odebrat
                 </button>
@@ -794,15 +878,11 @@ function renderMovieList(type) {
 }
 
 /* ==================================
-   NAVIGACE HLAVNÍ STRÁNKY
+   SPUŠTĚNÍ NAVIGACE
 ================================== */
 
-document.querySelectorAll(".dashboard .card").forEach(button => {
+dashboardGrid.querySelectorAll(".area-card").forEach(button => {
     button.addEventListener("click", () => {
-        const section = sections[button.dataset.section];
-
-        if (section) {
-            showSection(section);
-        }
+        toggleSection(button.dataset.section);
     });
 });
