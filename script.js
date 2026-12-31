@@ -73,6 +73,69 @@ const content = document.getElementById("content");
 const dashboard = document.querySelector(".dashboard");
 const dashboardGrid = document.querySelector(".dashboard-grid");
 
+/* ==================================
+   PŘEPÍNÁNÍ VZHLEDU
+================================== */
+
+const themeToggle = document.getElementById("themeToggle");
+const themeToggleIcon = themeToggle?.querySelector(".theme-toggle-icon");
+const themeToggleLabel = themeToggle?.querySelector(".theme-toggle-label");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = selectedTheme;
+
+    if (themeToggle) {
+        const isDark = selectedTheme === "dark";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute(
+            "aria-label",
+            isDark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"
+        );
+    }
+
+    if (themeToggleIcon) {
+        themeToggleIcon.textContent = selectedTheme === "dark" ? "☀" : "☾";
+    }
+
+    if (themeToggleLabel) {
+        themeToggleLabel.textContent = selectedTheme === "dark"
+            ? "Světlý režim"
+            : "Tmavý režim";
+    }
+
+    if (themeMeta) {
+        themeMeta.setAttribute(
+            "content",
+            selectedTheme === "dark" ? "#17191d" : "#f3f1ec"
+        );
+    }
+}
+
+let savedTheme = "light";
+try {
+    savedTheme = localStorage.getItem("domiHubTheme") === "dark" ? "dark" : "light";
+} catch {
+    savedTheme = "light";
+}
+
+applyTheme(savedTheme);
+
+themeToggle?.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark"
+        ? "light"
+        : "dark";
+
+    applyTheme(nextTheme);
+
+    try {
+        localStorage.setItem("domiHubTheme", nextTheme);
+    } catch {
+        showToast("Volbu vzhledu se nepodařilo uložit.", "warning");
+    }
+});
+
 let expandedSection = null;
 
 /* ==================================
