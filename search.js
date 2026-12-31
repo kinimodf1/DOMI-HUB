@@ -1,8 +1,10 @@
 
 export default async function handler(req, res) {
-    const { query } = req.query;
+    const query = typeof req.query.query === "string"
+        ? req.query.query.trim()
+        : "";
 
-    if (!query || !query.trim()) {
+    if (!query) {
         return res.status(400).json({
             error: "Chybí název filmu nebo seriálu."
         });
@@ -17,15 +19,9 @@ export default async function handler(req, res) {
     }
 
     try {
-        const response = await fetch(
-            `https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(query)}&language=cs-CZ`,
-            {
-                headers: {
-                    Authorization: `Bearer ${apiKey}`,
-                    accept: "application/json"
-                }
-            }
-        );
+        const url = `https://api.themoviedb.org/3/search/multi?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(query)}&language=cs-CZ`;
+
+        const response = await fetch(url);
 
         if (!response.ok) {
             return res.status(response.status).json({
@@ -37,7 +33,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json(data);
 
-    } catch (error) {
+    } catch {
         return res.status(500).json({
             error: "Chyba při komunikaci s TMDB."
         });
