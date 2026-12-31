@@ -4,34 +4,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090b10">
+    <meta name="description" content="DOMI HUB – tvůj osobní digitální prostor.">
+
     <title>DOMI HUB</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <div class="app">
-        <header>
-            <h1>DOMI HUB</h1>
-            <p>Tvůj osobní digitální prostor.</p>
-        </header>
+<div class="app">
 
-        <main>
-            <h2>Moje sekce</h2>
-
-            <div class="dashboard">
-                <button class="card" data-section="football">⚽ Fotbal</button>
-                <button class="card" data-section="movies">🎬 Filmy a seriály</button>
-                <button class="card" data-section="cars">🚗 Auta</button>
-                <button class="card" data-section="gaming">🎮 Gaming</button>
-                <button class="card" data-section="music">🎵 Hudba</button>
-                <button class="card" data-section="books">📚 Knihovna</button>
-                <button class="card" data-section="notes">📝 Poznámky</button>
+    <header class="main-header">
+        <div class="brand">
+            <div class="brand-logo">D</div>
+            <div>
+                <h1>DOMI HUB</h1>
+                <p>YOUR PERSONAL DIGITAL SPACE</p>
             </div>
+        </div>
 
-            <section id="content" hidden></section>
-        </main>
-    </div>
+        <div class="header-status">
+            <span class="status-dot"></span>
+            VÍTEJ V DOMI HUB
+        </div>
+    </header>
 
-    <script src="script.js"></script>
+    <main>
+
+        <div class="dashboard">
+
+            <!-- ÚVODNÍ SEKCE -->
+
+            <section class="hero">
+                <div class="hero-content">
+                    <span class="eyebrow">YOUR WORLD. ONE PLACE.</span>
+
+                    <h2>Všechno důležité.<br>
+                        <span>Na jednom místě.</span>
+                    </h2>
+
+                    <p>
+                        Vítej ve svém osobním digitálním prostoru.
+                        Objevuj, sleduj, ukládej a měj přehled
+                        o všem, co tě zajímá.
+                    </p>
+
+                    <div class="hero-label">
+                        <span class="status-dot"></span>
+                        DOMI HUB EXPERIENCE
+                    </div>
+                </div>
+
+                <div class="hero-decoration">
+                    <div class="hero-orbit orbit-one"></div>
+                    <div class="hero-orbit orbit-two"></div>
+                    <div class="hero-symbol">D</div>
+                </div>
+            </section>
+
+            <!-- HLAVNÍ OBLASTI -->
+
+            <section class="areas-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EXPLORE</span>
+                        <h2>Moje oblasti</h2>
+                    </div>
+
+                    <span class="section-count">07 SEKCÍ</span>
+                </div>
+
+                <div class="dashboard-grid">
+
+                    <button class="card area-card football-card"
+                        data-section="football">
+                        <span class="card-icon">⚽</span>
+                        <span class="card-number">01</span>
+                        <strong>Fotbal</strong>
+                        <span class="card-description">
+                            Svět fotbalu na jednom místě
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card movies-card"
+                        data-section="movies">
+                        <span class="card-icon">🎬</span>
+                        <span class="card-number">02</span>
+                        <strong>Filmy a seriály</strong>
+                        <span class="card-description">
+                            Filmy, seriály a vlastní knihovna
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card cars-card"
+                        data-section="cars">
+                        <span class="card-icon">🚗</span>
+                        <span class="card-number">03</span>
+                        <strong>Auta</strong>
+                        <span class="card-description">
+                            Automobilový svět a novinky
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card gaming-card"
+                        data-section="gaming">
+                        <span class="card-icon">🎮</span>
+                        <span class="card-number">04</span>
+                        <strong>Gaming</strong>
+                        <span class="card-description">
+                            Hry, novinky a herní svět
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card music-card"
+                        data-section="music">
+                        <span class="card-icon">🎵</span>
+                        <span class="card-number">05</span>
+                        <strong>Hudba</strong>
+                        <span class="card-description">
+                            Hudba, interpreti a playlisty
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card books-card"
+                        data-section="books">
+                        <span class="card-icon">📚</span>
+                        <span class="card-number">06</span>
+                        <strong>Knihovna</strong>
+                        <span class="card-description">
+                            Knihy a osobní sbírky
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                    <button class="card area-card notes-card"
+                        data-section="notes">
+                        <span class="card-icon">📝</span>
+                        <span class="card-number">07</span>
+                        <strong>Poznámky</strong>
+                        <span class="card-description">
+                            Tvoje nápady a myšlenky
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- DOMI AI -->
+
+            <section class="ai-section">
+                <div class="ai-content">
+                    <span class="eyebrow">INTELLIGENCE</span>
+                    <h2>DOMI <span>AI</span></h2>
+
+                    <p>
+                        Tvůj inteligentní pomocník přímo v DOMI HUB.
+                        Prostor pro vyhledávání, odpovědi a chytré funkce.
+                    </p>
+
+                    <div class="ai-status">
+                        <span class="status-dot"></span>
+                        PŘIPRAVUJEME
+                    </div>
+                </div>
+
+                <div class="ai-visual">✦</div>
+            </section>
+
+            <!-- NOVINKY -->
+
+            <section class="news-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">STAY UPDATED</span>
+                        <h2>Novinky a přehled</h2>
+                    </div>
+                </div>
+
+                <div class="news-grid">
+
+                    <div class="news-card">
+                        <span class="news-icon">⚽</span>
+                        <strong>Fotbal</strong>
+                        <p>Novinky, výsledky a přestupy.</p>
+                        <span class="coming-soon">PŘIPRAVUJEME</span>
+                    </div>
+
+                    <div class="news-card">
+                        <span class="news-icon">🚗</span>
+                        <strong>Auta</strong>
+                        <p>Nové modely a automobilový svět.</p>
+                        <span class="coming-soon">PŘIPRAVUJEME</span>
+                    </div>
+
+                    <div class="news-card">
+                        <span class="news-icon">🎮</span>
+                        <strong>Gaming</strong>
+                        <p>Herní novinky a zajímavosti.</p>
+                        <span class="coming-soon">PŘIPRAVUJEME</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- PATIČKA -->
+
+            <footer class="main-footer">
+                <span>DOMI HUB</span>
+                <span>YOUR PERSONAL DIGITAL SPACE</span>
+                <span>© 2026</span>
+            </footer>
+
+        </div>
+
+        <!-- OBSAH JEDNOTLIVÝCH SEKCÍ -->
+
+        <section id="content" hidden></section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
 </body>
 </html>
