@@ -150,7 +150,6 @@ function showToast(message, type = "info") {
     setTimeout(() => {
         toast.style.opacity = "0";
         toast.style.transform = "translateY(-10px)";
-
         setTimeout(() => toast.remove(), 300);
     }, 3500);
 }
@@ -227,7 +226,6 @@ function showDashboard() {
 function showSection(section) {
     content.innerHTML = `
         <button id="backButton">← Zpět na hlavní stránku</button>
-
         <h2>${section.title}</h2>
         <p>${section.description}</p>
 
@@ -262,9 +260,7 @@ function showSection(section) {
 function showFeature(section, index) {
     content.innerHTML = `
         <button id="backButton">← Zpět do sekce</button>
-
         <h2>${section.features[index]}</h2>
-
         <p>Tahle část DOMI HUBu je připravená na další vývoj.</p>
     `;
 
@@ -296,12 +292,9 @@ function showMovieLibrary(index) {
             <input
                 id="movieTitle"
                 type="text"
-                placeholder="Vyhledej film nebo seriál..."
+                placeholder="Začni psát název filmu nebo seriálu..."
+                autocomplete="off"
             >
-
-            <button id="searchMovie" class="card">
-                🔎 Vyhledat
-            </button>
         </div>
 
         <div id="searchResults"></div>
@@ -341,7 +334,6 @@ function showMovieLibrary(index) {
         </div>
 
         <p id="movieCount"></p>
-
         <div id="movieList" class="movie-catalog"></div>
     `;
 
@@ -349,19 +341,33 @@ function showMovieLibrary(index) {
         .addEventListener("click", () => showSection(sections.movies));
 
     const searchInput = document.getElementById("movieTitle");
-    const searchButton = document.getElementById("searchMovie");
+    const results = document.getElementById("searchResults");
 
-    /* VYHLEDÁVÁNÍ */
+    /* AUTOMATICKÉ VYHLEDÁVÁNÍ */
 
-    async function searchMovies() {
+    let searchTimer = null;
+    let searchRequestId = 0;
+
+    function scheduleMovieSearch() {
+        clearTimeout(searchTimer);
+
         const query = searchInput.value.trim();
-        const results = document.getElementById("searchResults");
+        const requestId = ++searchRequestId;
 
         if (!query) {
             results.innerHTML = "";
-            showToast("Nejdřív napiš název filmu nebo seriálu.", "warning");
             return;
         }
+
+        results.innerHTML = "<p>Vyhledávám...</p>";
+
+        searchTimer = setTimeout(() => {
+            searchMovies(query, requestId);
+        }, 400);
+    }
+
+    async function searchMovies(query, requestId) {
+        if (!query) return;
 
         results.innerHTML = "<p>Vyhledávám v TMDB...</p>";
 
@@ -375,6 +381,13 @@ function showMovieLibrary(index) {
             }
 
             const data = await response.json();
+
+            if (
+                requestId !== searchRequestId ||
+                query !== searchInput.value.trim()
+            ) {
+                return;
+            }
 
             const found = (data.results || []).filter(item => {
                 if (item.media_type !== "movie" &&
@@ -417,9 +430,7 @@ function showMovieLibrary(index) {
                                 }
 
                                 <strong>${escapeHTML(title)}</strong>
-
                                 <span>${escapeHTML(date.slice(0, 4) || "Rok neznámý")}</span>
-
                                 <span>${item.media_type === "movie" ? "Film" : "Seriál"}</span>
                             </button>
                         `;
@@ -434,6 +445,8 @@ function showMovieLibrary(index) {
             });
 
         } catch {
+            if (requestId !== searchRequestId) return;
+
             results.innerHTML = `
                 <p>Nepodařilo se vyhledávat. Zkontroluj připojení nebo API.</p>
             `;
@@ -442,11 +455,19 @@ function showMovieLibrary(index) {
         }
     }
 
-    searchButton.addEventListener("click", searchMovies);
+    searchInput.addEventListener("input", scheduleMovieSearch);
 
     searchInput.addEventListener("keydown", event => {
         if (event.key === "Enter") {
-            searchMovies();
+            event.preventDefault();
+            clearTimeout(searchTimer);
+
+            const query = searchInput.value.trim();
+            const requestId = ++searchRequestId;
+
+            if (query) {
+                searchMovies(query, requestId);
+            }
         }
     });
 
@@ -471,11 +492,8 @@ function showMovieLibrary(index) {
                 }
 
                 <h3>${escapeHTML(title)}</h3>
-
                 <p>${escapeHTML(date.slice(0, 4) || "Rok neznámý")}</p>
-
                 <p>⭐ ${Number(item.vote_average || 0).toFixed(1)}/10 na TMDB</p>
-
                 <p>${escapeHTML(item.overview || "Popis není k dispozici.")}</p>
 
                 ${type !== "watchlist" ? `
@@ -587,9 +605,7 @@ function showMovieDetails(item, type) {
             }
 
             <h2>${escapeHTML(item.title)}</h2>
-
             <p>${escapeHTML(year || "Rok neznámý")}</p>
-
             <p>${item.mediaType === "movie" ? "🎬 Film" : "📺 Seriál"}</p>
 
             ${genreNames.length
